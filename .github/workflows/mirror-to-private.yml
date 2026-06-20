@@ -1,0 +1,39 @@
+name: Зеркало Issue в приватный репозиторий
+
+# Каждый новый Issue здесь копируется в приватный репозиторий разработки
+# (alandrnov/nextjs-boilerplate) с меткой `feedback` и обратной ссылкой.
+# Это КОПИЯ, не transfer — автор-тестер сохраняет доступ к своему репорту.
+on:
+  issues:
+    types: [opened]
+
+# GITHUB_TOKEN этого репо не нужен (данные берём из event); приватный репо
+# пишем отдельным токеном MIRROR_TOKEN.
+permissions: {}
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Создать копию в приватном репо
+        env:
+          GH_TOKEN: ${{ secrets.MIRROR_TOKEN }}
+          TITLE: ${{ github.event.issue.title }}
+          BODY: ${{ github.event.issue.body }}
+          URL: ${{ github.event.issue.html_url }}
+          NUMBER: ${{ github.event.issue.number }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+        run: |
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::warning::MIRROR_TOKEN не задан — зеркалирование пропущено"
+            exit 0
+          fi
+          # Тело пишем через printf (значения — аргументы, без shell-инъекций
+          # из произвольного текста Issue).
+          printf '🪞 Зеркало из публичного фидбэка: %s\nАвтор: @%s (#%s)\n\n---\n\n%s\n' \
+            "$URL" "$AUTHOR" "$NUMBER" "$BODY" > /tmp/mirror-body.md
+          gh issue create \
+            --repo alandrnov/nextjs-boilerplate \
+            --title "[feedback] $TITLE" \
+            --body-file /tmp/mirror-body.md \
+            --label feedback

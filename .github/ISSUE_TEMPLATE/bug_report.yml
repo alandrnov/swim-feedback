@@ -1,0 +1,50 @@
+name: 🐞 Баг-репорт
+description: Сообщить о проблеме в сервисе «Анализ плавания»
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо за обратную связь! Заполните по возможности все поля — так быстрее починим.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Шаги
+      description: Что вы делали по шагам (1, 2, 3…)
+      placeholder: |
+        1. Зашёл в «Анализатор»
+        2. Нажал «Загрузить пример»
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Что ожидали
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Что получили
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Браузер / устройство
+      placeholder: напр. Chrome / iPhone Safari
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версия (из футера лендинга)
+      placeholder: напр. v1.32.1
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Скриншот / доп. информация
+      description: Перетащите скриншот сюда, если есть
